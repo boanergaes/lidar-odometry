@@ -21,7 +21,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python evaluation and bag conversion tools
-RUN pip3 install --no-cache-dir \
+RUN pip3 install --no-cache-dir --default-timeout=120 --upgrade \
     rosbags \
     evo \
     matplotlib \

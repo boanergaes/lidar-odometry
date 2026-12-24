@@ -8,7 +8,36 @@ from pathlib import Path
 import numpy as np
 from rosbags.rosbag2 import Reader
 from rosbags.typesys import Stores, get_typestore
-from scipy.spatial.transform import Rotation
+
+
+def rotmat_to_quat(R: np.ndarray) -> np.ndarray:
+    """Convert 3x3 rotation matrix to unit quaternion [qx, qy, qz, qw]."""
+    tr = np.trace(R)
+    if tr > 0:
+        s = 2.0 * np.sqrt(tr + 1.0)
+        qw = 0.25 * s
+        qx = (R[2, 1] - R[1, 2]) / s
+        qy = (R[0, 2] - R[2, 0]) / s
+        qz = (R[1, 0] - R[0, 1]) / s
+    elif R[0, 0] > R[1, 1] and R[0, 0] > R[2, 2]:
+        s = 2.0 * np.sqrt(1.0 + R[0, 0] - R[1, 1] - R[2, 2])
+        qw = (R[2, 1] - R[1, 2]) / s
+        qx = 0.25 * s
+        qy = (R[0, 1] + R[1, 0]) / s
+        qz = (R[0, 2] + R[2, 0]) / s
+    elif R[1, 1] > R[2, 2]:
+        s = 2.0 * np.sqrt(1.0 + R[1, 1] - R[0, 0] - R[2, 2])
+        qw = (R[0, 2] - R[2, 0]) / s
+        qx = (R[0, 1] + R[1, 0]) / s
+        qy = 0.25 * s
+        qz = (R[1, 2] + R[2, 1]) / s
+    else:
+        s = 2.0 * np.sqrt(1.0 + R[2, 2] - R[0, 0] - R[1, 1])
+        qw = (R[1, 0] - R[0, 1]) / s
+        qx = (R[0, 2] + R[2, 0]) / s
+        qy = (R[1, 2] + R[2, 1]) / s
+        qz = 0.25 * s
+    return np.array([qx, qy, qz, qw], dtype=np.float64)
 
 
 def parse_kitti_timestamps(ts_file: Path) -> list[float]:
@@ -60,6 +89,8 @@ def export_estimated_tum(bag_dir: Path, out_tum: Path) -> int:
 def export_kitti_gt_tum(poses_file: Path, ts_file: Path, calib_file: Path, out_tum: Path) -> int:
     stamps = parse_kitti_timestamps(ts_file)
     pose_lines = [l.strip() for l in poses_file.read_text().splitlines() if l.strip()]
+    # KITTI Odometry Seq. 04 uses frames 000000-000270 (271 poses) from the 279-frame raw drive
+    stamps = stamps[:len(pose_lines)]
     if len(stamps) != len(pose_lines):
         raise RuntimeError(f"GT mismatch: {len(stamps)} timestamps vs {len(pose_lines)} poses")
 
@@ -74,7 +105,7 @@ def export_kitti_gt_tum(poses_file: Path, ts_file: Path, calib_file: Path, out_t
         T_cam[:3, :4] = mat
         T_velo = T_velo_cam @ T_cam @ T_cam_velo
         t = T_velo[:3, 3]
-        q = Rotation.from_matrix(T_velo[:3, :3]).as_quat()  # x, y, z, w
+        q = rotmat_to_quat(T_velo[:3, :3])  # x, y, z, w
         rows.append(f"{ts:.9f} {t[0]:.6f} {t[1]:.6f} {t[2]:.6f} {q[0]:.6f} {q[1]:.6f} {q[2]:.6f} {q[3]:.6f}")
 
     out_tum.parent.mkdir(parents=True, exist_ok=True)
@@ -100,3 +131,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

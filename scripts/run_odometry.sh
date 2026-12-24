@@ -10,7 +10,7 @@ BAG_DIR="${ROOT_DIR}/datasets/kitti_04/kitti_04_bag"
 OUT_BAG="${ROOT_DIR}/results/bags/kitti_04_run"
 LOG_DIR="${ROOT_DIR}/results/logs"
 VISUALIZE="true"
-RATE="1.0"
+RATE="0.2"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -64,9 +64,12 @@ podman run --rm --security-opt label=disable \
         sleep 2
         kill -INT \${REC_PID} 2>/dev/null || true
         wait \${REC_PID} 2>/dev/null || true
-        kill -INT \${LAUNCH_PID} 2>/dev/null || true
+        kill -TERM \${LAUNCH_PID} 2>/dev/null || true
+        sleep 2
+        kill -KILL \${LAUNCH_PID} 2>/dev/null || true
         wait \${LAUNCH_PID} 2>/dev/null || true
     "
 
 echo "Run complete. Recorded bag: ${OUT_BAG}"
 echo "Logs saved in: ${LOG_DIR}"
+

@@ -18,22 +18,15 @@ podman run --rm --security-opt label=disable \
 
         echo '=== Running evo_ape (SE(3) aligned) ==='
         evo_ape tum ${GT_TUM} ${EST_TUM} -a \
-            --save_results /ws/results/metrics/ape_kitti_04.zip \
-            --save_plot /ws/results/plots/ape_kitti_04.png
+            --save_results /ws/results/metrics/ape_kitti_04.zip
 
         echo '=== Running evo_rpe (10m distance interval) ==='
         evo_rpe tum ${GT_TUM} ${EST_TUM} -a --delta 10 --delta_unit m \
-            --save_results /ws/results/metrics/rpe_10m_kitti_04.zip \
-            --save_plot /ws/results/plots/rpe_10m_kitti_04.png
+            --save_results /ws/results/metrics/rpe_10m_kitti_04.zip
 
-        echo '=== Running evo_rpe (1.0s time interval) ==='
-        evo_rpe tum ${GT_TUM} ${EST_TUM} -a --delta 1.0 --delta_unit s \
-            --save_results /ws/results/metrics/rpe_1s_kitti_04.zip \
-            --save_plot /ws/results/plots/rpe_1s_kitti_04.png
-
-        echo '=== Generating 2D/3D trajectory comparison plots ==='
-        evo_traj tum ${EST_TUM} --ref ${GT_TUM} -a \
-            --save_plot /ws/results/plots/traj_kitti_04.png
+        echo '=== Running evo_rpe (10 frames ~1.0s interval) ==='
+        evo_rpe tum ${GT_TUM} ${EST_TUM} -a --delta 10 --delta_unit f \
+            --save_results /ws/results/metrics/rpe_10f_kitti_04.zip
 
         python3 /ws/scripts/generate_plots.py
     "

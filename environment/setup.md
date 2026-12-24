@@ -60,3 +60,4 @@ podman run --rm -it --security-opt label=disable \
    - *Solution:* Pass `--security-opt label=disable` when invoking `podman run`.
 3. **SharePoint download throttling on `00.zip`:** The 7.0 GB `00.zip` SharePoint mirror throttled to ~146 KB/s (>12 hours).
    - *Solution:* Switched to **KITTI Odometry `Seq. 04`** (`2011_09_30_drive_0016_sync.zip`, 1.05 GiB on AWS S3), which is the smallest complete KITTI Odometry sequence with full Velodyne HDL-64E scans, calibration, and official ground truth (`04.txt`).
+

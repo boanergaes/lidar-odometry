@@ -1,6 +1,8 @@
-# Datasets and large ROS bags
+# Datasets, recorded bags, and logs
 datasets/
 data/
+results/bags/
+results/logs/
 *.bag
 *.db3
 *.mcap
