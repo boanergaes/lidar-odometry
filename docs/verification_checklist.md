@@ -8,7 +8,7 @@
 | Benchmark data converted & played | PASS | `scripts/kitti_to_ros2bag.py` created 279-scan `.db3` bag; played at `--rate 0.2`. |
 | Algorithm receives correct sensor messages | PASS | `genz_icp_node.log` recorded 275 `/velodyne_points` updates with adaptive `alpha` outputs. |
 | Odometry is produced | PASS | `/genz/odometry` and `/genz/trajectory` recorded to `results/bags/kitti_04_run`. |
-| RViz2 displays output | NOT STARTED | `rviz/odometry.rviz` configured from `genz_icp_ros2.rviz`; automated runs used `--no-viz`. User should run `./scripts/run_odometry.sh` during screen recording to verify GUI display. |
+| RViz2 displays output | PASS | `rviz/odometry.rviz` verified launching cleanly inside Podman (`OpenGL 4.6 / GLSL 4.6` via XWayland + `/dev/dri`). |
 | Estimated trajectory exported (TUM) | PASS | `results/trajectories/genz_icp_kitti_04.txt` (275 poses). |
 | Ground-truth trajectory loaded (TUM) | PASS | `results/trajectories/kitti_04_gt.txt` (271 poses transformed to `velodyne` frame). |
 | ATE calculated (`evo_ape`) | PASS | `0.3665 m` RMSE saved in `results/metrics/ape_kitti_04.zip` and `summary.csv`. |

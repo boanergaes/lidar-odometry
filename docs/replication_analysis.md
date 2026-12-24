@@ -52,3 +52,4 @@ In our replication, we evaluated the official ROS 2 implementation (`cocel-poste
   GenZ-ICP downsamples each scan to ~2,000–3,000 voxelized points and solves a compact $6 \times 6$ linear least-squares system once per scan, keeping memory and CPU predictable. Point-LIO updates its `ikd-Tree` and iEKF at every individual point timestamp (4–8 kHz), demanding significantly higher per-point lookup and memory bandwidth.
 - **Environment-specific failure modes:**
   Neither algorithm is universally superior: a **featureless long corridor** breaks standard point-to-plane LIO (including Point-LIO without degeneracy handling) while GenZ-ICP remains stable; conversely, a **high-speed acrobatic UAV** breaks LiDAR-only GenZ-ICP's constant-velocity assumption while Point-LIO tracks cleanly.
+

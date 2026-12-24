@@ -99,3 +99,4 @@ Compute ATE and RPE (10 m and 10 frames) with `evo` and generate plots:
 2. D. He et al., "Point-LIO: Robust High-Bandwidth Light Detection and Ranging Inertial Odometry," *Adv. Intell. Syst.*, vol. 5, no. 7, art. 2200459, Jul. 2023.
 3. A. Geiger et al., "Vision meets robotics: The KITTI dataset," *Int. J. Robot. Res.*, vol. 32, no. 11, pp. 1231–1237, 2013.
 4. M. Grupp, "evo: Python package for the evaluation of odometry and SLAM," https://github.com/MichaelGrupp/evo.
+

@@ -82,10 +82,17 @@ GenZ-ICP processed **275** scans and recorded `/genz/odometry` and `/genz/trajec
 | **RPE** (`evo_rpe tum -a`) | `10 frames` (~1.0 s) interval | **0.3017** | 0.1867 | 0.1424 | 0.2369 | 0.0216 | 1.3285 |
 
 The generated plots are stored under `results/plots/`:
-- `trajectory_2d_kitti_04.png` (2D top-down XY trajectory vs. ground truth)
-- `trajectory_xy_z_kitti_04.png` (XY plan view + Z elevation profile)
-- `ape_kitti_04.png` (ATE over time)
-- `rpe_10m_kitti_04.png` and `rpe_10f_kitti_04.png` (RPE over time)
+
+![2D Trajectory Comparison](../../results/plots/trajectory_2d_kitti_04.png)
+*Fig. 1. Top-down XY trajectory of GenZ-ICP (SE(3) aligned) vs. KITTI Seq. 04 ground truth.*
+
+![ATE Over Time](../../results/plots/ape_kitti_04.png)
+*Fig. 2. Absolute Trajectory Error (ATE) over time on KITTI Seq. 04 (RMSE = 0.3665 m).*
+
+![RPE 10m Over Time](../../results/plots/rpe_10m_kitti_04.png)
+*Fig. 3. Relative Pose Error (RPE) over 10 m intervals on KITTI Seq. 04 (RMSE = 0.2538 m).*
+
+- Additional plots: `trajectory_xy_z_kitti_04.png` (XY + Z elevation profile) and `rpe_10f_kitti_04.png` (10-frame RPE).
 
 ---
 
@@ -95,12 +102,14 @@ The generated plots are stored under `results/plots/`:
 Our measured ATE RMSE of `0.3665 m` over ~394 m (~0.093% of total path length) confirms that GenZ-ICP tracks KITTI `Seq. 04` accurately with minimal drift. The paper reports `0.51%` relative translational error averaged across all 11 KITTI sequences (`00–10`) using the KITTI 100–800 m devkit metric (Table III, p. 5). Differences arise because `Seq. 04` is a short, straight road without loop-heavy urban turns, `evo` measures frame-level ATE and 10 m / 10-frame RPE, and 4 of 279 scans were still skipped at `--rate 0.2` (plus `279` raw scans vs. `271` GT poses causing a `1.7455 m` initial alignment spike at $t=0$).
 
 ### 6.2 Comparison of GenZ-ICP and Point-LIO
-| Dimension | GenZ-ICP | Point-LIO |
+| Dimension | GenZ-ICP (Paper 2) | Point-LIO (Paper 5) |
 |---|---|---|
-| **Sensors** | LiDAR only | LiDAR + synchronized IMU |
-| **Core Mechanism** | Adaptive point-to-plane + point-to-point ICP | Point-by-point iEKF + stochastic IMU-output model |
-| **Key Strength** | Corridor degeneracy robustness (`1.99 m` SubT-MRS) | High bandwidth (4–8 kHz), survives `75 rad/s` & IMU saturation |
-| **Key Weakness** | Constant-velocity prior struggles on aggressive motion | Vulnerable to featureless corridors; strict calibration/sync |
+| **Sensors** | 3D LiDAR only | 3D LiDAR + hardware-synchronized 6/9-axis IMU |
+| **Dataset** | Newer College, MulRan, KITTI (`00–10`), HILTI (`Exp07`), Ground-Challenge, SubT-MRS; **Our run:** KITTI `Seq. 04` | UrbanLoco (`ulhk_4–6`), NTU VIRAL, custom aggressive-motion rigs (`racing_drone`, `PULSAR`, `75 rad/s`) |
+| **Error** | **Paper:** KITTI `0.51%` rel. trans. err; SubT-MRS `1.99 m` ATE RMSE.<br>**Ours (KITTI `04`):** `0.3665 m` ATE RMSE, `0.2538 m` RPE (10 m) RMSE | **Paper:** UrbanLoco `ulhk_4` `2.17 m` ATE RMSE (vs. FAST-LIO2 `2.57 m`, Table 5) *(not replicated)* |
+| **Runtime** | Scan-rate (10 Hz native; ~0.5 s/scan on i7-8665U at `desired_num_voxelized_points=3000`) | High-bandwidth point-wise odometry output at **4–8 kHz** |
+| **Hardware** | **Paper:** Workstation CPU. **Ours:** Intel i7-8665U (4C/8T), 15 GiB RAM | **Paper:** Onboard UAV/workstation CPUs + Livox Avia/built-in IMU (ROS 1) |
+| **Failure Cases** | Sudden aggressive rotations (no IMU prior); long-loop drift without loop closure | Featureless long corridors (geometric degeneracy); missing per-point `time` field or sync/extrinsic errors |
 
 GenZ-ICP is preferable in structured/degenerated environments (tunnels, corridors) and when IMU calibration is unavailable, whereas Point-LIO is preferable for agile aerial platforms experiencing severe vibration, rapid rotation, or IMU saturation. Neither algorithm is universally superior.
 
@@ -118,3 +127,4 @@ We analyzed GenZ-ICP and Point-LIO, verified their dataset compatibility, and su
 [2] D. He, W. Xu, N. Chen, F. Kong, C. Yuan, and F. Zhang, "Point-LIO: Robust High-Bandwidth Light Detection and Ranging Inertial Odometry," *Adv. Intell. Syst.*, vol. 5, no. 7, art. 2200459, Jul. 2023, doi: 10.1002/aisy.202200459.  
 [3] A. Geiger, P. Lenz, C. Stiller, and R. Urtasun, "Vision meets robotics: The KITTI dataset," *Int. J. Robot. Res.*, vol. 32, no. 11, pp. 1231–1237, 2013.  
 [4] M. Grupp, "evo: Python package for the evaluation of odometry and SLAM," GitHub repository, https://github.com/MichaelGrupp/evo.
+
