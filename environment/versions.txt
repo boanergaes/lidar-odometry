@@ -1,0 +1,19 @@
+=== Container OS ===
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+=== ROS 2 ===
+ROS_DISTRO=humble
+=== Compiler ===
+g++ (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0
+cmake version 3.22.1
+=== Python / Tools ===
+Python 3.10.12
+Name: evo
+Version: 1.38.0
+Name: rosbags
+Version: 0.11.11
+Name: numpy
+Version: 2.2.6
+Name: matplotlib
+Version: 3.10.9
+=== GenZ-ICP commit ===
+ba0e648f7f38d5fb266a6d48b2b0dd21dfe6778d

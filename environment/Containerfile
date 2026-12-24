@@ -1,0 +1,32 @@
+FROM docker.io/osrf/ros:humble-desktop
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV ROS_DISTRO=humble
+
+# Install build tools, ROS 2 bag plugins, and Mesa OpenGL for RViz2
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    curl \
+    wget \
+    unzip \
+    python3-pip \
+    python3-colcon-common-extensions \
+    ros-humble-rosbag2 \
+    ros-humble-rosbag2-storage-default-plugins \
+    ros-humble-rosbag2-storage-mcap \
+    libeigen3-dev \
+    libgl1-mesa-dri \
+    libgl1-mesa-glx \
+    mesa-utils \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python evaluation and bag conversion tools
+RUN pip3 install --no-cache-dir \
+    rosbags \
+    evo \
+    matplotlib \
+    numpy \
+    scipy
+
+WORKDIR /ws
+CMD ["/bin/bash"]

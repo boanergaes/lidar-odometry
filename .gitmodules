@@ -1,0 +1,3 @@
+[submodule "src/genz-icp"]
+	path = src/genz-icp
+	url = https://github.com/cocel-postech/genz-icp.git
