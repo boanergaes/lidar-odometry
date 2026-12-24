@@ -1,0 +1,26 @@
+# Datasets and large ROS bags
+datasets/
+data/
+*.bag
+*.db3
+*.mcap
+*.zip
+*.tar.gz
+*.pcd
+
+# ROS 2 colcon workspace artifacts
+build/
+install/
+log/
+
+# Python / virtualenvs / cache
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Temporary / editor files
+*.tmp
+*.swp
+.DS_Store
+
