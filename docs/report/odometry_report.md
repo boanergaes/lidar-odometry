@@ -1,8 +1,8 @@
 # Odometry from Papers to Real Data
 
-**Student Name:** [Your Name]  
-**Student ID:** [Your Student ID]  
-**Date:** December 24, 2026  
+**Student Name:** Zeamanuel Mebit  
+**Student ID:** UGR/9677/16  
+**Date:** December 25, 2026  
 **Combination:** Combination 9 — LiDAR Group  
 **Paper 1 (Assignment Paper 2):** *GenZ-ICP: Generalizable and Degeneracy-Robust LiDAR Odometry Using an Adaptive Weighting* (Daehan Lee et al., *IEEE RA-L*, Jan. 2025)  
 **Paper 2 (Assignment Paper 5):** *Point-LIO: Robust High-Bandwidth Light Detection and Ranging Inertial Odometry* (Dongjiao He et al., *Advanced Intelligent Systems*, Jul. 2023)
