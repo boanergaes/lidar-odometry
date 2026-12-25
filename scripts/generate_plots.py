@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Extract evo JSON stats & error arrays to summary JSON/CSV and generate plots."""
+"""Extract evo JSON stats & error arrays to summary JSON/CSV and generate plots for a run."""
 
+import argparse
 import csv
 import io
 import json
@@ -60,17 +61,23 @@ def plot_error_series(ts: np.ndarray, err: np.ndarray, stats: dict, title: str, 
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run-id", required=True, help="Run ID under results/runs/")
+    args = parser.parse_args()
+    run_id = args.run_id
+
     root = Path(__file__).resolve().parent.parent
-    metrics_dir = root / "results" / "metrics"
-    plots_dir = root / "results" / "plots"
-    traj_dir = root / "results" / "trajectories"
+    run_dir = root / "results" / "runs" / run_id
+    metrics_dir = run_dir / "metrics"
+    plots_dir = run_dir / "plots"
+    traj_dir = run_dir / "trajectories"
     plots_dir.mkdir(parents=True, exist_ok=True)
 
     summary = {}
     configs = [
-        ("ate_se3", "ape_kitti_04.zip", "Absolute Trajectory Error (ATE) — KITTI Seq. 04", "APE [m]", "ape_kitti_04.png"),
-        ("rpe_10m", "rpe_10m_kitti_04.zip", "Relative Pose Error (RPE, 10 m) — KITTI Seq. 04", "RPE [m]", "rpe_10m_kitti_04.png"),
-        ("rpe_10f", "rpe_10f_kitti_04.zip", "Relative Pose Error (RPE, 10 frames ≈ 1.0 s) — KITTI Seq. 04", "RPE [m]", "rpe_10f_kitti_04.png"),
+        ("ate_se3", f"ape_{run_id}.zip", f"Absolute Trajectory Error (ATE) — {run_id}", "APE [m]", f"ape_{run_id}.png"),
+        ("rpe_10m", f"rpe_10m_{run_id}.zip", f"Relative Pose Error (RPE, 10 m) — {run_id}", "RPE [m]", f"rpe_10m_{run_id}.png"),
+        ("rpe_10f", f"rpe_10f_{run_id}.zip", f"Relative Pose Error (RPE, 10 frames ≈ 1.0 s) — {run_id}", "RPE [m]", f"rpe_10f_{run_id}.png"),
     ]
     for name, fname, title, ylabel, plot_name in configs:
         zp = metrics_dir / fname
@@ -95,30 +102,28 @@ def main() -> None:
                 f"{stats.get('max', 0):.6f}",
             ])
 
-    gt = load_tum(traj_dir / "kitti_04_gt.txt")
-    est = load_tum(traj_dir / "genz_icp_kitti_04.txt")
+    gt = load_tum(traj_dir / f"gt_{run_id}.txt")
+    est = load_tum(traj_dir / f"est_{run_id}.txt")
 
     idx = np.searchsorted(gt[:, 0], est[:, 0])
     idx = np.clip(idx, 0, len(gt) - 1)
     est_aligned = umeyama_align(est[:, 1:4], gt[idx, 1:4])
 
-    # 2D XY Plot
     fig, ax = plt.subplots(figsize=(8, 6), dpi=150)
     ax.plot(gt[:, 1], gt[:, 2], "k--", linewidth=1.8, label="Ground Truth (KITTI 04)")
-    ax.plot(est_aligned[:, 0], est_aligned[:, 1], "b-", linewidth=1.6, label="GenZ-ICP (aligned)")
+    ax.plot(est_aligned[:, 0], est_aligned[:, 1], "b-", linewidth=1.6, label=f"GenZ-ICP ({run_id})")
     ax.scatter(gt[0, 1], gt[0, 2], c="green", s=60, zorder=5, label="Start")
     ax.scatter(gt[-1, 1], gt[-1, 2], c="red", s=60, zorder=5, label="End")
     ax.set_xlabel("X [m]")
     ax.set_ylabel("Y [m]")
-    ax.set_title("GenZ-ICP vs. Ground Truth — KITTI Seq. 04 (2D Top-Down)")
+    ax.set_title(f"GenZ-ICP vs. Ground Truth — {run_id} (2D Top-Down)")
     ax.axis("equal")
     ax.grid(True, linestyle=":", alpha=0.6)
     ax.legend()
     fig.tight_layout()
-    fig.savefig(plots_dir / "trajectory_2d_kitti_04.png")
+    fig.savefig(plots_dir / f"trajectory_2d_{run_id}.png")
     plt.close(fig)
 
-    # Multi-view (XY + Elevation Z vs Distance) plot (avoids apt/pip mpl_toolkits conflict)
     dist_gt = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(gt[:, 1:4], axis=0), axis=1))])
     dist_est = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(est_aligned, axis=0), axis=1))])
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 7), dpi=150)
@@ -126,7 +131,7 @@ def main() -> None:
     ax1.plot(est_aligned[:, 0], est_aligned[:, 1], "b-", linewidth=1.5, label="GenZ-ICP (aligned)")
     ax1.set_xlabel("X [m]")
     ax1.set_ylabel("Y [m]")
-    ax1.set_title("Trajectory Comparison — Plan View (XY) & Elevation Profile (Z)")
+    ax1.set_title(f"Trajectory Comparison — {run_id} (XY & Z Profile)")
     ax1.axis("equal")
     ax1.grid(True, linestyle=":", alpha=0.6)
     ax1.legend()
@@ -138,10 +143,10 @@ def main() -> None:
     ax2.grid(True, linestyle=":", alpha=0.6)
     ax2.legend()
     fig.tight_layout()
-    fig.savefig(plots_dir / "trajectory_xy_z_kitti_04.png")
+    fig.savefig(plots_dir / f"trajectory_xy_z_{run_id}.png")
     plt.close(fig)
 
-    print("Saved summary.json, summary.csv, and all plots in results/plots/")
+    print(f"Saved summary.json, summary.csv, and plots in {plots_dir}")
 
 
 if __name__ == "__main__":

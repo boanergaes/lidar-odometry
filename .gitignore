@@ -3,6 +3,8 @@ datasets/
 data/
 results/bags/
 results/logs/
+results/runs/*/bag/
+results/runs/*/logs/
 *.bag
 *.db3
 *.mcap
