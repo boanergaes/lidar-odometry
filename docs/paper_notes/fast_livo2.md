@@ -65,8 +65,8 @@ FAST-LIVO2 tightly fuses LiDAR, IMU, and camera measurements on a 19-DoF manifol
 | Dataset | Sequence / Scope | Metric | FAST-LIVO2 | Notable Baselines | Table & Page |
 |---|---|---|---|---|---|
 | **All 25 Public Sequences** (Hilti'22, Hilti'23, NTU VIRAL) | Average across 25 sequences | **ATE RMSE [m]** | **0.044** | R3LIVE: 0.453, FAST-LIO2: 0.308, LVI-SAM: 1.483 | Table II, p. 13 |
-| **Hilti'22** | `Exp04 Construction Upper` / `Exp06 Cupola` | ATE RMSE [m] | **0.029** / **0.075** | FAST-LIO2: 0.032 / 0.140 | Table II, p. 13 |
-| **Hilti'22** | `Exp14 Basement` / `Exp15 Attic` (degenerate) | ATE RMSE [m] | **0.024** / **0.067** | FAST-LIO2: 0.035 / diverge | Table II, p. 13 |
+| **Hilti'22** | `Exp04` (`Construction Upper 1`) / `Exp06` (`Construction Upper 3`) | ATE RMSE [m] | **0.029** / **0.075** | FAST-LIO2: 0.032 / 0.140 | Table II, p. 13 |
+| **Hilti'22** | `Exp11` (`Lower Gallery`) / `Exp07` (`Long Corridor`) | ATE RMSE [m] | **0.024** / **0.067** | FAST-LIO2: 0.035 / diverge | Table II, p. 13 |
 | **NTU VIRAL** | `eee_01` / `nya_01` / `sbs_01` | ATE RMSE [m] | **0.068** / **0.043** / **0.087** | R3LIVE: 0.077 / 0.056 / 0.095 | Table II, p. 13 |
 | **Runtime (Intel i7-10700K)** | Average per frame | **Time [ms]** | **30.03** (`17.13` LiDAR + `12.90` Image) | R3LIVE: 45.65 ms, FAST-LIO2: 19.81 ms | Table III, p. 17 |
 | **Runtime (ARM Cortex-A72/Khadas)** | Average per frame | **Time [ms]** | **78.44** | — | Table III, p. 17 |

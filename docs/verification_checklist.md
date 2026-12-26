@@ -10,5 +10,5 @@
 | ATE & RPE calculated (`evo`) | PASS | `0.3679 m` ATE RMSE, `0.2540 m` RPE (10 m), `0.3045 m` RPE (10 f) for `kitti_04_baseline_r0p2`. |
 | Part 6 additional analysis completed | PASS | Voxel-size sensitivity (`0.3 m`, `0.6 m`, `1.0 m`) measured and documented in Appendix B. |
 | Part 5 camera experiment removed | PASS | `docs/part5_eligibility.md` and `part5_camera/` removed per scope change. |
-| PDF report generated & within page limit | PASS | `docs/report/odometry_report.pdf` is **7 pages** total (6 main + 1 Appendix B). |
+| PDF report generated & within page limit | PASS | `docs/report/odometry_report.pdf` is **8 pages** total (6.5 main + 1.5 References & Appendix B). |
 | Git history clean & no datasets/bags committed | PASS | Verified via `.gitignore` and `git status`. |

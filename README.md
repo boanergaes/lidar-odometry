@@ -81,7 +81,7 @@ Each run is isolated under `results/runs/<run_id>/` (`experiment.yaml`, `traject
 | `kitti_04_voxel1p0_r0p2` | `1.0 m` | `260` | `0.2961` | `0.1209` | `0.1633` |
 | `kitti_04_voxel0p3_r0p2` | `0.3 m` | `154` (CPU-dropped) | `32.6249` | `9.0124` | `14.7238` |
 
-- **Technical Report (PDF & Markdown):** [docs/report/odometry_report.pdf](docs/report/odometry_report.pdf) (7 pages total) and [docs/report/odometry_report.md](docs/report/odometry_report.md).
+- **Technical Report (PDF & Markdown):** [docs/report/odometry_report.pdf](docs/report/odometry_report.pdf) (8 pages total) and [docs/report/odometry_report.md](docs/report/odometry_report.md).
 - **Trajectory-Association Audit:** [docs/trajectory_association_audit.md](docs/trajectory_association_audit.md).
 - **Screen Recording Guide:** [recordings/README.md](recordings/README.md).
 
