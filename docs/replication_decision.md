@@ -1,31 +1,19 @@
-# Replication Target Decision
+# Replication Target Decision (Combination 9)
 
 ## Decision
 
-We select **GenZ-ICP** (`cocel-postech/genz-icp`) as the Part 3 replication target.
+We select **GenZ-ICP** (`cocel-postech/genz-icp`, Paper 2) as the Part 3 replication target over **FAST-LIVO2** (`hku-mars/FAST-LIVO2` / `zhwl_1981/FASTLIVO2_ROS2`, Paper 6).
 
 ---
 
 ## Evaluation of Candidates
 
-| Criterion | GenZ-ICP (`cocel-postech/genz-icp`) | Point-LIO (`dfloreaa/point_lio_ros2`) |
+| Criterion | GenZ-ICP (`cocel-postech/genz-icp`) | FAST-LIVO2 (`hku-mars/FAST-LIVO2` / `FASTLIVO2_ROS2`) |
 |---|---|---|
-| **Official ROS 2 Support** | First-party ROS 2 package (`genz_icp`) with `colcon` build and `odometry.launch.py` | Community ROS 2 port (`dfloreaa/point_lio_ros2`) of a ROS 1 repo (`hku-mars/Point-LIO`) |
-| **Sensor Requirements** | LiDAR-only (`sensor_msgs/PointCloud2`) | LiDAR + IMU, tightly hardware-synchronized with mandatory per-point `time` field |
-| **Build & Dependency Risk** | Low — standard C++ / Eigen / ROS 2 `colcon` build | Medium-High — requires `livox_ros_driver`/custom messages or exact `time` field + IMU tuning (`satu_acc`, `satu_gyro`, `acc_norm`) |
-| **Dataset & Ground Truth Compatibility** | Pre-packaged `00.bag` (KITTI Seq. 00) + open KITTI ground truth (`data_odometry_poses.zip`) + `kitti.yaml` | Requires synchronized LiDAR+IMU bags with per-point timestamps and calibrated extrinsics |
-| **Trajectory Output** | Publishes standard `nav_msgs/Odometry` and TF; easy to record/export to TUM format | Publishes high-rate (4–8 kHz) `nav_msgs/Odometry` and TF |
-| **Documentation Quality** | Clear ROS 1 & ROS 2 build/run instructions, `rosbags-convert` guide, and parameter tuning guide | Focused on live hardware (Livox/Unitree); less turnkey for public ROS 2 bags |
-| **Hardware Feasibility (i7-8665U, 15 GiB RAM)** | High — voxelized scan-to-map ICP runs comfortably on 4C/8T CPU | Medium — point-by-point `ikd-Tree` updates at 4–8 kHz are more CPU-intensive |
+| **Official ROS 2 Support** | First-party ROS 2 package (`genz_icp`) with `colcon` build and `odometry.launch.py` | Community ROS 2 port (`zhwl_1981/FASTLIVO2_ROS2`) of a ROS 1 repo (`hku-mars/FAST-LIVO2`) |
+| **Sensor Requirements** | 3D LiDAR only (`sensor_msgs/PointCloud2`) | Hardware-synchronized 3D LiDAR + global-shutter RGB camera + 6-axis IMU |
+| **Calibration & Sync Risk** | Low — no cross-sensor extrinsics or hardware sync needed | High — requires pre-calibrated LiDAR–IMU–camera extrinsics (`I_T_L`, `C_T_I`), camera intrinsics, and tight time sync |
+| **Dataset & Ground Truth Compatibility** | KITTI Odometry `Seq. 04` (`2011_09_30_drive_0016_sync`) + open `04.txt` GT + official `kitti.yaml` | Requires multi-sensor Hilti/NTU-VIRAL/private bags with synchronized camera + IMU + per-point LiDAR timestamps |
+| **Hardware Feasibility (i7-8665U, 15 GiB RAM)** | High — runs cleanly inside Ubuntu 22.04 + ROS 2 Humble container | Lower — unified geometric + photometric voxel map + parallel normal thread requires heavier CPU/memory |
 
----
-
-## Rationale
-
-GenZ-ICP is the most practical, reliable, and scientifically reproducible target for Part 3 on our hardware:
-1. It has **official, maintained ROS 2 support** in the authors' repository.
-2. Being **LiDAR-only**, it avoids IMU synchronization, extrinsic calibration, and saturation-parameter mismatches that could confound a first replication.
-3. It pairs directly with **KITTI Odometry `Seq. 00`**, where both the LiDAR bag and millimeter/centimeter-level ground-truth poses are openly accessible and supported by `evo`.
-
-We will keep `cocel-postech/genz-icp` intact under `src/genz-icp` (as a Git submodule or pinned commit) and record its exact commit hash in `environment/versions.txt`.
-
+We keep `cocel-postech/genz-icp` intact under `src/genz-icp` as a Git submodule pinned at commit `ba0e648f7f38d5fb266a6d48b2b0dd21dfe6778d`.

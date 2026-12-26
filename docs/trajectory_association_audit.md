@@ -37,3 +37,4 @@
 | **RPE** (`evo_rpe tum -a --t_max_diff 0.001`) | `10 frames` (~1.0 s) | **0.304453** | 0.191498 | 0.151725 | 0.236685 | 0.021599 | 1.328530 |
 
 These values match `summary.csv` bit-for-bit, confirming that all previously reported `evo` metrics for `kitti_04_baseline_r0p2` were already computed strictly over the `263` valid matched frame pairs.
+
