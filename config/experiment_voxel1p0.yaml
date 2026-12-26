@@ -12,3 +12,4 @@ initial_threshold: 2.0
 min_motion_th: 0.1
 max_num_iterations: 100
 convergence_criterion: 0.0001
+

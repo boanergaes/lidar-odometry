@@ -80,3 +80,4 @@ FAST-LIVO2 tightly fuses LiDAR, IMU, and camera measurements on a 19-DoF manifol
 - **Additional Operational Constraints:**
   - Requires strict **hardware synchronization** and pre-calibrated **LiDAR–IMU–camera extrinsics** (online extrinsic/intrinsic calibration is noted as sensitive under insufficient IMU excitation).
   - Direct photometric tracking can still fail under extreme darkness or sudden blinding glare if brightness constancy breaks down.
+
