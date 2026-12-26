@@ -10,12 +10,14 @@ BAG_DIR="${ROOT_DIR}/datasets/kitti_04/kitti_04_bag"
 VISUALIZE="true"
 RATE="0.2"
 RUN_ID=""
+CONFIG_FILE="kitti.yaml"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --no-viz) VISUALIZE="false"; shift ;;
         --rate) RATE="$2"; shift 2 ;;
         --run-id) RUN_ID="$2"; shift 2 ;;
+        --config) CONFIG_FILE="$2"; shift 2 ;;
         *) echo "Unknown arg: $1"; exit 1 ;;
     esac
 done
@@ -36,7 +38,16 @@ fi
 
 mkdir -p "${LOG_DIR}"
 rm -rf "${OUT_BAG}"
-cp "${ROOT_DIR}/config/experiment.yaml" "${RUN_DIR}/experiment.yaml"
+if [ -f "${ROOT_DIR}/${CONFIG_FILE}" ]; then
+    cp "${ROOT_DIR}/${CONFIG_FILE}" "${RUN_DIR}/experiment.yaml"
+    CONFIG_CONT="/ws/${CONFIG_FILE}"
+elif [ -f "${CONFIG_FILE}" ]; then
+    cp "${CONFIG_FILE}" "${RUN_DIR}/experiment.yaml"
+    CONFIG_CONT="${CONFIG_FILE}"
+else
+    cp "${ROOT_DIR}/config/experiment.yaml" "${RUN_DIR}/experiment.yaml"
+    CONFIG_CONT="${CONFIG_FILE}"
+fi
 
 GUI_ARGS=()
 if [ "${VISUALIZE}" = "true" ]; then
@@ -56,7 +67,7 @@ podman run --rm --security-opt label=disable \
 
         # Launch GenZ-ICP odometry_node with debug clouds enabled, and our custom rviz/odometry.rviz when visualize=true
         ros2 run genz_icp odometry_node --ros-args \
-            -p config_file:=kitti.yaml \
+            -p config_file:=${CONFIG_CONT} \
             -p visualize:=true \
             -r pointcloud_topic:=/velodyne_points \
             > /ws/results/runs/${RUN_ID}/logs/genz_icp_node.log 2>&1 &
