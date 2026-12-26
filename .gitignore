@@ -1,10 +1,11 @@
-# Datasets, recorded bags, and logs
+# Datasets, recorded bags, logs, and ad-hoc scratch runs
 datasets/
 data/
 results/bags/
 results/logs/
 results/runs/*/bag/
 results/runs/*/logs/
+results/runs/kitti_04_r0p*/
 *.bag
 *.db3
 *.mcap

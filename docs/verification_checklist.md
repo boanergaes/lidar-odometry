@@ -2,20 +2,13 @@
 
 | Requirement | Status | Notes |
 |---|---|---|
-| Selected algorithm (`genz_icp`) builds successfully | PASS | Built with `colcon build --packages-select genz_icp` inside `genz-icp-ros2:humble` (2m 23s, 0 errors). |
-| ROS 2 launch command works | PASS | Verified both in smoke test and full run (`odometry_node` initialized and processed scans). |
-| Benchmark data downloaded | PASS | KITTI `Seq. 04` (`2011_09_30_drive_0016_sync.zip`, `2011_09_30_calib.zip`, `data_odometry_poses.zip`). |
-| Benchmark data converted & played | PASS | `scripts/kitti_to_ros2bag.py` created 279-scan `.db3` bag; played at `--rate 0.2`. |
-| Algorithm receives correct sensor messages | PASS | `genz_icp_node.log` recorded 275 `/velodyne_points` updates with adaptive `alpha` outputs. |
-| Odometry is produced | PASS | `/genz/odometry` and `/genz/trajectory` recorded to `results/bags/kitti_04_run`. |
-| RViz2 displays output | PASS | `rviz/odometry.rviz` verified launching cleanly inside Podman (`OpenGL 4.6 / GLSL 4.6` via XWayland + `/dev/dri`). |
-| Estimated trajectory exported (TUM) | PASS | `results/trajectories/genz_icp_kitti_04.txt` (275 poses). |
-| Ground-truth trajectory loaded (TUM) | PASS | `results/trajectories/kitti_04_gt.txt` (271 poses transformed to `velodyne` frame). |
-| ATE calculated (`evo_ape`) | PASS | `0.3665 m` RMSE saved in `results/metrics/ape_kitti_04.zip` and `summary.csv`. |
-| RPE calculated (`evo_rpe`) | PASS | `0.2538 m` RMSE (10 m) and `0.3017 m` RMSE (10 frames) saved in `results/metrics/`. |
-| Plots generated (`results/plots/`) | PASS | 5 PNG plots generated and visually inspected (`trajectory_2d_kitti_04.png`, `ape_kitti_04.png`, etc.). |
-| Results saved (`results/metrics/`) | PASS | `summary.json`, `summary.csv`, and `evo` `.zip` archives saved. |
-| Reproduction instructions verified | PASS | All scripts (`kitti_to_ros2bag.py`, `run_odometry.sh`, `export_trajectory.py`, `evaluate_trajectory.sh`) tested end-to-end. |
-| Report agrees with actual experimental results | PASS | `docs/report/odometry_report.md` matches `results/metrics/summary.csv` verbatim. |
-| Git history contains meaningful commits | PASS | Clean commit sequence with `.gitignore` excluding datasets, bags, logs, and `build/install/log`. |
-| No generated dataset or temp files committed | PASS | Verified via `git status`. |
+| Selected algorithm (`genz_icp`) builds successfully | PASS | Built with `colcon build --packages-select genz_icp` inside `genz-icp-ros2:humble` (`ba0e648f`, 0 errors). |
+| ROS 2 launch & node execution work | PASS | Verified in smoke test and isolated runs (`kitti_04_baseline_r0p2`, `kitti_04_voxel0p3_r0p2`, `kitti_04_voxel1p0_r0p2`). |
+| Benchmark data downloaded & converted | PASS | KITTI `Seq. 04` (279 `/velodyne_points` scans, `28.94 s`) + official `04.txt` GT (271 poses). |
+| RViz2 displays output & tracks robot | PASS | `rviz/odometry.rviz` (`Fixed Frame: odom`, `Target Frame: velodyne`) verified during full `kitti_04_baseline_r0p2` playback. |
+| Trajectory-association audit completed | PASS | `docs/trajectory_association_audit.md` verified `263` exact 1:1 matched pairs (`max_dt = 0.000000 s`). |
+| ATE & RPE calculated (`evo`) | PASS | `0.3679 m` ATE RMSE, `0.2540 m` RPE (10 m), `0.3045 m` RPE (10 f) for `kitti_04_baseline_r0p2`. |
+| Part 6 additional analysis completed | PASS | Voxel-size sensitivity (`0.3 m`, `0.6 m`, `1.0 m`) measured and documented in Appendix B. |
+| Part 5 camera experiment removed | PASS | `docs/part5_eligibility.md` and `part5_camera/` removed per scope change. |
+| PDF report generated & within page limit | PASS | `docs/report/odometry_report.pdf` is **7 pages** total (6 main + 1 Appendix B). |
+| Git history clean & no datasets/bags committed | PASS | Verified via `.gitignore` and `git status`. |

@@ -1,102 +1,96 @@
-# Odometry from Papers to Real Data — Combination 9 (GenZ-ICP & Point-LIO)
+# Odometry from Papers to Real Data — Combination 9 (GenZ-ICP & FAST-LIVO2)
 
 ## 1. Project Overview
-This repository documents and reproduces a real ROS 2 LiDAR odometry experiment for the university assignment **"Odometry from Papers to Real Data"** (Combination 9 — LiDAR group). It includes full paper analyses, dataset investigation, an isolated Ubuntu 22.04 + ROS 2 Humble container environment, the official GenZ-ICP implementation, automated bag conversion, trajectory export, `evo` ATE/RPE evaluation, and plots.
+This repository contains the complete research, containerized ROS 2 Humble environment, experiment pipeline, evaluation results, and technical report for the university assignment **"Odometry from Papers to Real Data"** (**Combination 9 — LiDAR group**).
 
 ## 2. Selected Combination & Papers
-- **Combination 9 (LiDAR Group):**
-  - **Paper 1 (Assignment Paper 2):** Daehan Lee, Hyungtae Lim, and Soohee Han, *"GenZ-ICP: Generalizable and Degeneracy-Robust LiDAR Odometry Using an Adaptive Weighting,"* *IEEE Robotics and Automation Letters*, vol. 10, no. 1, pp. 152–159, Jan. 2025. DOI: `10.1109/LRA.2024.3498779`.
-  - **Paper 2 (Assignment Paper 5):** Dongjiao He, Wei Xu, Nan Chen, Fanze Kong, Chongjian Yuan, and Fu Zhang, *"Point-LIO: Robust High-Bandwidth Light Detection and Ranging Inertial Odometry,"* *Advanced Intelligent Systems*, vol. 5, no. 7, art. 2200459, Jul. 2023. DOI: `10.1002/aisy.202200459`.
-
-## 3. Official Repositories
-- **GenZ-ICP (Replicated in Part 3):** https://github.com/cocel-postech/genz-icp (pinned submodule at `src/genz-icp`, commit `ba0e648f7f38d5fb266a6d48b2b0dd21dfe6778d`)
-- **Point-LIO:** https://github.com/hku-mars/Point-LIO (ROS 1) and https://github.com/dfloreaa/point_lio_ros2 (ROS 2)
+- **Paper 1 (Assignment Paper 2 — Replicated in Part 3):** Daehan Lee, Hyungtae Lim, and Soohee Han, *"GenZ-ICP: Generalizable and Degeneracy-Robust LiDAR Odometry Using an Adaptive Weighting,"* *IEEE Robotics and Automation Letters*, vol. 10, no. 1, pp. 152–159, Jan. 2025, DOI: `10.1109/LRA.2024.3498779`.
+  - Official repository: https://github.com/cocel-postech/genz-icp (pinned submodule at `src/genz-icp`, commit `ba0e648f7f38d5fb266a6d48b2b0dd21dfe6778d`)
+- **Paper 2 (Assignment Paper 6):** Chunran Zheng et al., *"FAST-LIVO2: Fast, Direct LiDAR–Inertial–Visual Odometry,"* *IEEE Transactions on Robotics*, vol. 41, pp. 326–346, 2025, DOI: `10.1109/TRO.2024.3502198`.
+  - Official / ROS 2 repositories: https://github.com/hku-mars/FAST-LIVO2, `zhwl_1981/FASTLIVO2_ROS2`
 - **Evaluation Toolkit:** https://github.com/MichaelGrupp/evo
 
-## 4. System Requirements
+## 3. System Requirements
 - **Tested Host:** HP EliteBook x360 1030 G4, Fedora 44 Workstation, Intel Core i7-8665U (4C/8T @ 1.90 GHz), 15 GiB RAM, Intel UHD Graphics 620.
 - **Container Runtime:** Podman (or Docker) with XWayland/`/dev/dri` passthrough for RViz2.
-- **Target ROS 2 Environment:** Ubuntu 22.04.5 LTS + ROS 2 Humble (isolated in `environment/Containerfile`).
+- **Target ROS 2 Environment:** Ubuntu 22.04.5 LTS + ROS 2 Humble (`environment/Containerfile`).
 
-## 5. Installation & ROS 2 Environment Setup
-Build the isolated Ubuntu 22.04 + ROS 2 Humble container (includes `ros-humble-desktop`, `rviz2`, `rosbag2`, `libeigen3-dev`, `rosbags`, `evo`, `numpy`, `scipy`, `matplotlib`):
+## 4. Installation & Dependencies
+Build the isolated Ubuntu 22.04 + ROS 2 Humble container (`ros-humble-desktop`, `rviz2`, `rosbag2`, `libeigen3-dev`, `rosbags==0.11.11`, `evo==1.38.0`, `numpy==2.2.6`, `scipy==1.15.3`, `matplotlib==3.10.9`):
 ```bash
 podman build -t genz-icp-ros2:humble -f environment/Containerfile environment/
 ```
-See [environment/setup.md](environment/setup.md), [environment/versions.txt](environment/versions.txt), and [environment/dependencies.txt](environment/dependencies.txt) for exact versions.
+See [environment/setup.md](environment/setup.md), [environment/versions.txt](environment/versions.txt), and [environment/dependencies.txt](environment/dependencies.txt).
 
-## 6. Dataset Download & Directory Structure
+## 5. Dataset Acquisition & Preparation
 Download **KITTI Odometry `Seq. 04`** (`2011_09_30_drive_0016_sync`, 279 Velodyne HDL-64E scans, calibration, and official `04.txt` ground truth):
 ```bash
 ./scripts/download_dataset.sh
 ```
-Convert the raw `.bin` scans and `timestamps.txt` into a ROS 2 `.db3` bag:
+Convert raw `.bin` scans and `timestamps.txt` into a ROS 2 `.db3` bag:
 ```bash
 podman run --rm --security-opt label=disable -v "$(pwd):/ws" -w /ws genz-icp-ros2:humble \
   python3 /ws/scripts/kitti_to_ros2bag.py \
   --kitti-dir /ws/datasets/kitti_04/2011_09_30/2011_09_30_drive_0016_sync \
   --out-bag /ws/datasets/kitti_04/kitti_04_bag
 ```
-Inspect the bag:
+Inspect the bag (`279` messages, `28.94 s`, `/velodyne_points`):
 ```bash
 podman run --rm --security-opt label=disable -v "$(pwd):/ws" -w /ws genz-icp-ros2:humble \
   python3 /ws/scripts/inspect_dataset.py --bag /ws/datasets/kitti_04/kitti_04_bag
 ```
 
-## 7. Build Instructions
+## 6. Build Instructions
 ```bash
 git submodule update --init --recursive
 podman run --rm --security-opt label=disable -v "$(pwd):/ws" -w /ws genz-icp-ros2:humble \
   bash -c "source /opt/ros/humble/setup.bash && colcon build --packages-select genz_icp --cmake-args -DCMAKE_BUILD_TYPE=Release --symlink-install"
 ```
 
-## 8. Configuration
-Experiment parameters are documented in [config/experiment.yaml](config/experiment.yaml), matching `src/genz-icp/ros/config/kitti.yaml` (`topic: /velodyne_points`, `voxel_size: 0.6`, `min_range: 5.0`, `max_range: 100.0`, `planarity_threshold: 0.18`, `desired_num_voxelized_points: 3000`).
+## 7. Running GenZ-ICP & Reproducing the Baseline
+- **Baseline configuration:** [config/experiment.yaml](config/experiment.yaml) (matches `src/genz-icp/ros/config/kitti.yaml`: `voxel_size: 0.6`, `min_range: 5.0`, `max_range: 100.0`, `desired_num_voxelized_points: 3000`, `planarity_threshold: 0.18`, `max_points_per_voxel: 3`).
+- **RViz2 configuration:** [rviz/odometry.rviz](rviz/odometry.rviz) (`Fixed Frame: odom`, `Target Frame: velodyne`).
 
-## 9. Running the Experiment & RViz2 Visualization
-Run GenZ-ICP with RViz2 (`rviz/odometry.rviz`) at `0.2x` playback rate (prevents `KeepLast(1)` frame drops on 4-core laptop CPUs):
+Reproduce the baseline run at `0.2x` playback rate (with live RViz2, or add `--no-viz` for headless):
 ```bash
-./scripts/run_odometry.sh
-```
-Or run headless:
-```bash
-./scripts/run_odometry.sh --no-viz --rate 0.2
-```
-Recorded output bag: `results/bags/kitti_04_run/`, logs: `results/logs/`.
-
-## 10. Trajectory Export & ATE/RPE Evaluation
-Export estimated (`/genz/odometry`) and ground-truth (`04.txt` transformed to Velodyne frame) trajectories to TUM format:
-```bash
-podman run --rm --security-opt label=disable -v "$(pwd):/ws" -w /ws genz-icp-ros2:humble \
-  python3 /ws/scripts/export_trajectory.py \
-  --bag /ws/results/bags/kitti_04_run \
-  --gt-poses /ws/datasets/kitti_04/gt/dataset/poses/04.txt \
-  --timestamps /ws/datasets/kitti_04/2011_09_30/2011_09_30_drive_0016_sync/velodyne_points/timestamps.txt \
-  --calib /ws/datasets/kitti_04/2011_09_30/calib_velo_to_cam.txt \
-  --out-est /ws/results/trajectories/genz_icp_kitti_04.txt \
-  --out-gt /ws/results/trajectories/kitti_04_gt.txt
-```
-Compute ATE and RPE (10 m and 10 frames) with `evo` and generate plots:
-```bash
-./scripts/evaluate_trajectory.sh
+./scripts/run_odometry.sh --rate 0.2 --run-id kitti_04_baseline_r0p2
 ```
 
-## 11. Results & Plots
-- **Trajectories:** `results/trajectories/genz_icp_kitti_04.txt`, `results/trajectories/kitti_04_gt.txt`
-- **Metrics:** `results/metrics/summary.csv` and `results/metrics/summary.json`
-  - **ATE RMSE (SE(3) aligned):** `0.3665 m` (Mean `0.3111 m`, Median `0.2603 m`)
-  - **RPE RMSE (10 m):** `0.2538 m` (Mean `0.1431 m`)
-  - **RPE RMSE (10 frames ≈ 1.0 s):** `0.3017 m` (Mean `0.1867 m`)
-- **Plots:** `results/plots/` (`trajectory_2d_kitti_04.png`, `trajectory_xy_z_kitti_04.png`, `ape_kitti_04.png`, `rpe_10m_kitti_04.png`, `rpe_10f_kitti_04.png`)
+## 8. Trajectory Evaluation & Plot Generation
+Export trajectories and compute ATE (`evo_ape`) and RPE (`evo_rpe` at `10 m` and `10 frames`) + plots:
+```bash
+./scripts/evaluate_trajectory.sh --run-id kitti_04_baseline_r0p2
+```
 
-## 12. Troubleshooting & Limitations
-- **Frame drops at `--rate 1.0`:** Real-time 10 Hz playback exceeded CPU capacity (~0.5 s/scan), dropping scans under `KeepLast(1)`. Use `--rate 0.2`.
-- **`evo` / `scipy` ABI mismatch:** Upgrading `scipy` via `pip` resolves the Ubuntu `apt` `scipy` vs. `numpy 2.2.6` conflict.
-- **No common sequence with Point-LIO:** Documented in [docs/dataset_selection.md](docs/dataset_selection.md).
+## 9. Reproducing Part 6 Additional Analysis (Voxel Size Sensitivity)
+Run the two isolated voxel-size sensitivity experiments (`voxel_size: 0.3` and `voxel_size: 1.0`):
+```bash
+./scripts/run_odometry.sh --no-viz --rate 0.2 --run-id kitti_04_voxel0p3_r0p2 --config config/experiment_voxel0p3.yaml
+./scripts/evaluate_trajectory.sh --run-id kitti_04_voxel0p3_r0p2
 
-## 13. References & Acknowledgements
+./scripts/run_odometry.sh --no-viz --rate 0.2 --run-id kitti_04_voxel1p0_r0p2 --config config/experiment_voxel1p0.yaml
+./scripts/evaluate_trajectory.sh --run-id kitti_04_voxel1p0_r0p2
+```
+
+## 10. Results Directory Structure & Reported Metrics
+Each run is isolated under `results/runs/<run_id>/` (`experiment.yaml`, `trajectories/`, `metrics/`, `plots/`, plus ignored `bag/` and `logs/`):
+
+| Run ID | `voxel_size` | Matched Pairs | ATE RMSE [m] | RPE (10 m) RMSE [m] | RPE (10 f) RMSE [m] |
+|---|---|---|---|---|---|
+| **`kitti_04_baseline_r0p2`** | `0.6 m` | `263` | **`0.3679`** | **`0.2540`** | **`0.3045`** |
+| `kitti_04_voxel1p0_r0p2` | `1.0 m` | `260` | `0.2961` | `0.1209` | `0.1633` |
+| `kitti_04_voxel0p3_r0p2` | `0.3 m` | `154` (CPU-dropped) | `32.6249` | `9.0124` | `14.7238` |
+
+- **Technical Report (PDF & Markdown):** [docs/report/odometry_report.pdf](docs/report/odometry_report.pdf) (7 pages total) and [docs/report/odometry_report.md](docs/report/odometry_report.md).
+- **Trajectory-Association Audit:** [docs/trajectory_association_audit.md](docs/trajectory_association_audit.md).
+- **Screen Recording Guide:** [recordings/README.md](recordings/README.md).
+
+## 11. Known Limitations & Troubleshooting
+- **CPU throughput at real-time (`1.0x`) or fine voxels (`0.3 m`):** `odometry_node` uses `KeepLast(1)` QoS; on a 4-core i7-8665U, `1.0x` playback or `voxel_size: 0.3` drops scans. Use `--rate 0.2` with `voxel_size: 0.6` or `1.0`.
+- **Fast-DDS startup frames:** Frames `000000–000001` were missed during `ros2 bag play` publisher startup; `evo` cleanly excludes unmatched frames via `--t_max_diff 0.001`.
+
+## 12. References
 1. D. Lee, H. Lim, and S. Han, "GenZ-ICP: Generalizable and Degeneracy-Robust LiDAR Odometry Using an Adaptive Weighting," *IEEE Robot. Autom. Lett.*, vol. 10, no. 1, pp. 152–159, Jan. 2025.
-2. D. He et al., "Point-LIO: Robust High-Bandwidth Light Detection and Ranging Inertial Odometry," *Adv. Intell. Syst.*, vol. 5, no. 7, art. 2200459, Jul. 2023.
+2. C. Zheng et al., "FAST-LIVO2: Fast, Direct LiDAR–Inertial–Visual Odometry," *IEEE Trans. Robot.*, vol. 41, pp. 326–346, 2025.
 3. A. Geiger et al., "Vision meets robotics: The KITTI dataset," *Int. J. Robot. Res.*, vol. 32, no. 11, pp. 1231–1237, 2013.
 4. M. Grupp, "evo: Python package for the evaluation of odometry and SLAM," https://github.com/MichaelGrupp/evo.
-
