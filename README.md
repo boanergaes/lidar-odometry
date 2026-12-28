@@ -83,7 +83,8 @@ Each run is isolated under `results/runs/<run_id>/` (`experiment.yaml`, `traject
 
 - **Technical Report (PDF & Markdown):** [docs/report/odometry_report.pdf](docs/report/odometry_report.pdf) (8 pages total) and [docs/report/odometry_report.md](docs/report/odometry_report.md).
 - **Trajectory-Association Audit:** [docs/trajectory_association_audit.md](docs/trajectory_association_audit.md).
-- **Screen Recording:** [recordings/Screencast From 2026-12-26 10-11-43.mp4](recordings/Screencast%20From%202026-12-26%2010-11-43.mp4) (1920×1080 H.264 MP4, 2m58s, 93.4 MB).
+- **Screen Recording:** [recordings/Screencast From 2026-12-26 10-11-43.mp4](recordings/Screencast%20From%202026-12-26%2010-11-43.mp4) (1920×1080 H.264 MP4, 2m58s, 93.4 MB, tracked via Git LFS).
+- **Bonus Part 5 (Collaborative Handheld Camera Experiment):** Completed with Efrata Melese in [Efrata-Habte/Openvins-handheld](https://github.com/Efrata-Habte/Openvins-handheld) (iPhone 11 monocular-inertial walk with OpenVINS, `62.1 m` loop, `1.26 m` end-point error; summarized in Appendix A of the report).
 
 ## 11. Known Limitations & Troubleshooting
 - **CPU throughput at real-time (`1.0x`) or fine voxels (`0.3 m`):** `odometry_node` uses `KeepLast(1)` QoS; on a 4-core i7-8665U, `1.0x` playback or `voxel_size: 0.3` drops scans. Use `--rate 0.2` with `voxel_size: 0.6` or `1.0`.

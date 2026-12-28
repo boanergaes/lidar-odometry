@@ -7,7 +7,8 @@ Odometry assignment, report version 2
 **Date:** December 26, 2026  
 **Combination:** Combination 9 — LiDAR Group  
 **Paper 1 (Assignment Paper 2):** *GenZ-ICP: Generalizable and Degeneracy-Robust LiDAR Odometry Using an Adaptive Weighting* (Daehan Lee et al., *IEEE RA-L*, Jan. 2025)  
-**Paper 2 (Assignment Paper 6):** *FAST-LIVO2: Fast, Direct LiDAR–Inertial–Visual Odometry* (Chunran Zheng et al., *IEEE T-RO*, 2025)
+**Paper 2 (Assignment Paper 6):** *FAST-LIVO2: Fast, Direct LiDAR–Inertial–Visual Odometry* (Chunran Zheng et al., *IEEE T-RO*, 2025)  
+**Bonus Parts:** Part 5 (collaborative handheld camera, Appendix A) and Part 6 (voxel-size sensitivity, Appendix B)
 
 ---
 
@@ -25,7 +26,7 @@ This project examines **Combination 9 (LiDAR group)**:
 1. **GenZ-ICP** [1], a LiDAR-only scan-to-map ICP method that adaptively weights point-to-plane and point-to-point residuals to generalize across structured/unstructured scenes and resist one-directional corridor degeneracy.
 2. **FAST-LIVO2** [2], a fast, direct LiDAR-inertial-visual odometry system that sequentially fuses LiDAR point-to-plane updates and sparse direct image-patch alignment inside an Error-State Iterated Kalman Filter (ESIKF) on a unified voxel map.
 
-We cover odometry fundamentals (Section 2), structured analyses of both papers (Section 3), our containerized ROS 2 replication of GenZ-ICP on KITTI `Seq. 04` (Sections 4–5), a comparative discussion (Section 6), and an individual voxel-size sensitivity study (Appendix B).
+We cover odometry fundamentals (Section 2), structured analyses of both papers (Section 3), our containerized ROS 2 replication of GenZ-ICP on KITTI `Seq. 04` (Sections 4–5), a comparative discussion (Section 6), a collaborative Part 5 handheld camera–IMU experiment (Appendix A), and an individual voxel-size sensitivity study (Appendix B).
 
 ---
 
@@ -144,6 +145,16 @@ We analyzed GenZ-ICP and FAST-LIVO2, verified dataset and calibration consistenc
 [2] C. Zheng et al., "FAST-LIVO2: Fast, Direct LiDAR–Inertial–Visual Odometry," *IEEE Trans. Robot.*, vol. 41, pp. 326–346, 2025, doi: 10.1109/TRO.2024.3502198.  
 [3] A. Geiger, P. Lenz, C. Stiller, and R. Urtasun, "Vision meets robotics: The KITTI dataset," *Int. J. Robot. Res.*, vol. 32, no. 11, pp. 1231–1237, 2013.  
 [4] M. Grupp, "evo: Python package for the evaluation of odometry and SLAM," https://github.com/MichaelGrupp/evo.
+
+---
+
+## Appendix A: Handheld Camera Experiment (Part 5 — Collaborative)
+
+Although Combination 9 is a LiDAR-group assignment (so Part 5 is optional), we completed the handheld camera–IMU experiment collaboratively in a pair with **Efrata Melese** (`UGR/6776/16`, Combination 16). Because GenZ-ICP is LiDAR-only, Part 5 was executed using **OpenVINS** (monocular + IMU) in ROS 2 Jazzy. All code, configurations, estimated trajectories, and plots are hosted in our shared repository: `https://github.com/Efrata-Habte/Openvins-handheld`.
+
+- **Data Acquisition & Setup:** We recorded an `85 s` closed-loop walk (`62.1 m`) along the first-floor corridor of the NB building using an **iPhone 11** and the `Spectacular Rec` app (`1920×1440` at `30 Hz` and `100 Hz` IMU), starting and returning to a marked `X` on the floor. The recording was converted to a ROS 2 bag with `640×480` images at `15 Hz` and `100 Hz` IMU.
+- **Configuration & Calibration:** OpenVINS was configured for monocular-inertial operation (`use_stereo: false`, `max_cameras: 1`) with dynamic initialization enabled (`init_dyn_use: true`, `init_imu_thresh: 0.5`, `init_dyn_mle_max_time: 1.0 s`), `100 Hz` IMU rate, and consumer-grade IMU noise parameters (from the RealSense T265 config). We compared a `9×6` chessboard OpenCV calibration (`0.27 px` reprojection error, `fx = 548.6 px`) against the app-reported intrinsics (`fx = 497.2 px`); because low board tilt (~12°) left focal length and distortion poorly separated and 1 of 4 short chessboard-calibrated test runs lost tracking, we initialized from the app's values with online refinement enabled.
+- **Results & Observations:** Across the `62.1 m` closed loop, OpenVINS achieved an end-point closure error of **`1.26 m`** (`2.0%` of path length; `1.25 m` horizontal, `0.08 m` vertical; `1.2–2.5 m` across 8 full runs). Gravity constrained roll and pitch and the accelerometer provided metric scale, while residual drift stemmed from the `2.4 s` moving initialization delay, absence of loop closure, shiny tiled floors with reflections, tight turns (up to ~80 deg/s), and zeroed camera–IMU extrinsics.
 
 ---
 
